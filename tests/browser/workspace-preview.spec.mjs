@@ -16,12 +16,13 @@ const settle = page => page.evaluate(() => Promise.all(document.getAnimations().
 async function expectWorkspace(page, name) {
   const workspace = workspaces.find(item => item.name === name);
   const surface = preview(page);
+  const current = surface.locator('.hero-image img:not([aria-hidden])');
   await expect(choice(page, name)).toHaveAttribute('aria-selected', 'true');
   await expect(surface.locator('[role="tab"][aria-selected="true"]')).toHaveCount(1);
   await expect(choice(page, name)).toHaveAttribute('tabindex', '0');
-  await expect(surface.locator('.hero-image img')).toHaveAttribute('src', new RegExp(`/assets/media/${filename(name)}\\.webp$|^assets/media/${filename(name)}\\.webp$`));
-  await expect(surface.locator('.hero-image img')).toHaveAttribute('alt', workspace.alt);
-  await expect.poll(() => surface.locator('.hero-image img').evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
+  await expect(current).toHaveAttribute('src', new RegExp(`/assets/media/${filename(name)}\\.webp$|^assets/media/${filename(name)}\\.webp$`));
+  await expect(current).toHaveAttribute('alt', workspace.alt);
+  await expect.poll(() => current.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
   await expect(surface.locator('[data-workspace-caption]')).toHaveText(workspace.caption);
   expect(await surface.locator('[data-workspace-guide]').evaluate(a=>new URL(a.href).pathname)).toBe(`/docs/${name}.html`);
   await expect(surface.locator('[data-workspace-guide]')).toHaveAccessibleName(`Explore ${workspace.title}`);
@@ -71,8 +72,6 @@ test('workspace choices support arrow wraparound, Home, and End with matching fo
 });
 
 test('the final workspace choice survives earlier images finishing out of order', async ({ page }) => {
-  await page.goto('/');
-  await settle(page);
   const pending = new Map();
   const releases = new Map();
   await page.route(/\/assets\/media\/(paper|slides|library)\.webp$/, async route => {
@@ -82,6 +81,9 @@ test('the final workspace choice survives earlier images finishing out of order'
     await route.continue();
   });
   try {
+    // Slides may already be loading in advance of the first automatic switch.
+    await page.goto('/', { waitUntil:'domcontentloaded' });
+    await settle(page);
     for (const name of ['paper', 'slides', 'library']) {
       await choice(page, name).click();
       await expect.poll(() => pending.has(name)).toBe(true);
@@ -108,21 +110,38 @@ test('reduced motion preserves manual workspace selection without an image fade'
   await page.goto('/');
   await expect(page.getByRole('heading', { level:1 })).toBeVisible();
   expect(await page.locator('.hero').evaluate(hero => hero.getAnimations({ subtree:true }).length)).toBe(0);
-  await choice(page, 'figure').click();
-  await expectWorkspace(page, 'figure');
+  await choice(page, 'slides').click();
+  await expectWorkspace(page, 'slides');
   expect(await preview(page).locator('.hero-image img').evaluate(image => image.getAnimations().length)).toBe(0);
 });
 
 test('the pill tours the workspaces on its own until a visitor chooses one', async ({ page }) => {
-  await page.clock.install();
-  await page.goto('/');
+  await page.clock.install({ time: new Date('2026-01-01T00:00:00Z') });
+  await page.clock.pauseAt(new Date('2026-01-01T00:00:01Z'));
+  await page.goto('/#explore');
   await settle(page);
+  // Freeze the outgoing layer so even a slow test runner can sample the blend.
+  const pause = await page.addStyleTag({ content: '.hero-image img[aria-hidden] { animation-play-state: paused; }' });
   await expectWorkspace(page, 'figure');
   await preview(page).scrollIntoViewIfNeeded();
   await page.mouse.move(0, 0);
-  await page.clock.runFor(4600);
+  await page.clock.runFor(2499);
+  await expectWorkspace(page, 'figure');
+  await page.clock.runFor(1);
   await expectWorkspace(page, 'slides');
-  await page.clock.runFor(4600);
+  const outgoing = preview(page).locator('.hero-image img[aria-hidden]');
+  await expect(outgoing).toHaveAttribute('src', /figure-materials\.webp$/);
+  const midpoint = await outgoing.evaluate(img => {
+    const [fade] = img.getAnimations();
+    fade.currentTime = fade.effect.getTiming().duration / 2;
+    const opacity = Number(getComputedStyle(img).opacity);
+    fade.finish();
+    return opacity;
+  });
+  expect(midpoint).toBeCloseTo(0.5, 1);
+  await expect(outgoing).toHaveCount(0);
+  await pause.evaluate(style => style.remove());
+  await page.clock.runFor(2500);
   await expectWorkspace(page, 'paper');
   // The indicator follows the active mode.
   await expect(preview(page).locator('[role="tablist"]')).toHaveAttribute('style', /--mi:\s*2/);

@@ -14,7 +14,7 @@
     const pill = choices.querySelector("[role=tablist]");
     const buttons = [...pill.querySelectorAll("[role=tab]")];
     const link = preview.querySelector(".hero-image");
-    const image = link.querySelector("img");
+    let image = link.querySelector("img");
     const caption = preview.querySelector("[data-workspace-caption]");
     const guide = preview.querySelector("[data-workspace-guide]");
     const prompt = preview.querySelector(".workspace-prompt");
@@ -25,9 +25,8 @@
       library: ["Library", "A lasting collection of references, ready for every project.", "Flux Library workspace showing a structural biology bibliography, the selected paper’s metadata and collection controls."],
       reader: ["Reader", "Read closely. Keep your notes connected to the evidence.", "Flux Reader with the AlphaFold paper, a highlighted passage and the associated note."],
     };
-    const loads = new Map();
+    const loads = new Map([["figure", Promise.resolve(image)]]);
     let request = 0;
-    let selected = "figure";
     const preload = (name) => {
       if (!loads.has(name)) {
         const next = new Image();
@@ -40,6 +39,11 @@
       }
       return loads.get(name);
     };
+    // Keep the outgoing screenshot opaque over the decoded one until the fade
+    // begins. Only the first image supplies the link's current description.
+    link.addEventListener("animationend", ({ target }) => {
+      if (target.matches("img[aria-hidden]")) target.remove();
+    });
     async function show(name) {
       const token = ++request;
       preview.setAttribute("aria-busy", "true");
@@ -48,11 +52,13 @@
         const next = await preload(name);
         if (token !== request) return;
         const [title, description, alt] = workspaces[name];
-        if (selected !== name && !reducedMotion.matches) {
-          image.getAnimations().forEach(animation => animation.cancel());
-          image.animate([{ opacity: .65 }, { opacity: 1 }], { duration: 260, easing: "ease-out" });
+        if (next !== image) {
+          next.removeAttribute("aria-hidden");
+          image.before(next);
+          if (reducedMotion.matches) image.remove();
+          else image.setAttribute("aria-hidden", "true");
+          image = next;
         }
-        image.src = next.src;
         image.alt = alt;
         link.href = next.src;
         link.dataset.caption = `${title} in Flux. ${description}`;
@@ -64,7 +70,6 @@
         arrow.setAttribute("aria-hidden", "true");
         arrow.textContent = "→";
         guide.append(arrow);
-        selected = name;
       } catch {
         if (token === request) caption.textContent = "This preview could not load. Open the workspace guide below.";
       } finally {
@@ -90,7 +95,7 @@
 
     // The tour: DWELL ms per workspace, only while the figure is on screen, the tab is
     // visible and the visitor is not pointing at or focused in the pill. Any choice ends it.
-    const DWELL = 4500;
+    const DWELL = 2500;
     let touring = !reducedMotion.matches;
     let onScreen = false;
     let held = false;
@@ -99,21 +104,28 @@
       clearTimeout(timer);
       timer = 0;
       if (!touring || !onScreen || held || document.hidden) return;
-      timer = setTimeout(() => {
-        const current = buttons.findIndex(button => button.getAttribute("aria-selected") === "true");
-        choose(buttons[(current + 1) % buttons.length].dataset.workspace);
+      const current = buttons.findIndex(button => button.getAttribute("aria-selected") === "true");
+      const name = buttons[(current + 1) % buttons.length].dataset.workspace;
+      // Decode one view ahead so the pill and screenshot can move together.
+      const ready = preload(name).catch(() => {});
+      const id = setTimeout(async () => {
+        await ready;
+        if (timer !== id) return;
+        choose(name);
         schedule();
       }, DWELL);
+      timer = id;
     };
     const stopTour = () => {
       if (!touring) return;
       touring = false;
       clearTimeout(timer);
-      choices.classList.remove("is-touring");
+      timer = 0;
+      preview.classList.remove("is-touring");
       caption.setAttribute("aria-live", "polite");
     };
     if (touring) {
-      choices.classList.add("is-touring");
+      preview.classList.add("is-touring");
       // Silent while touring: a screen reader should not hear a new caption every few seconds.
       caption.setAttribute("aria-live", "off");
       new IntersectionObserver(([entry]) => {
@@ -152,7 +164,7 @@
     choices.hidden = false;
     preview.classList.add("has-workspace-choices");
     reducedMotion.addEventListener("change", () => {
-      if (reducedMotion.matches) image.getAnimations().forEach(animation => animation.cancel());
+      if (reducedMotion.matches) link.querySelectorAll("img[aria-hidden]").forEach(img => img.remove());
     });
   }
 
