@@ -203,6 +203,13 @@ export const routes = [
     "kind": "guide"
   },
   {
+    "source": "docs/artifact-standard.qmd",
+    "output": "docs/artifact-standard.html",
+    "url": "/docs/artifact-standard.html",
+    "title": "The Flux Artifact Standard",
+    "kind": "guide"
+  },
+  {
     "source": "docs/zotero.qmd",
     "output": "docs/zotero.html",
     "url": "/docs/zotero.html",
@@ -581,6 +588,11 @@ export const groups = [
         "title": "Comments and Inbox",
         "url": "/docs/comments.html",
         "description": "Ask questions, leave feedback on the work, and follow replies in one place."
+      },
+      {
+        "title": "The Flux Artifact Standard",
+        "url": "/docs/artifact-standard.html",
+        "description": "What an agent builds a page to, so that you can read, question and judge it in Flux."
       }
     ]
   },

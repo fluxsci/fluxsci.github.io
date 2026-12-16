@@ -17,7 +17,7 @@ operation; the third says what it does. Related verbs share a row. The tables fo
 reference shipped inside Flux (`FluxConfig/Context/FluxContext/CLI-REFERENCE.md`), and
 `flux help <verb>` prints the installed command’s signature for registry-backed verbs such as `resize-plot`. For older commands such as `render-figure`, it prints the general catalogue. Use the command tables below for the full rendering options.
 [invocation](#invocation-and-root-resolution), [connection](#connection-protocol), the
-[project, figure and library verbs](#verb-reference) (with [align, arrange and reflow](#align-arrange-reflow)),
+[project, figure and library verbs](#verb-reference) (with [artifacts](#artifact-commands) and [align, arrange and reflow](#align-arrange-reflow)),
 [3D models](#figure-3d-models), [slides](#slide-commands), the [MCP server](#mcp-server),
 [provenance and locks](#provenance-and-locks) and [agent setup](#agent-installation-and-health).
 
@@ -186,6 +186,17 @@ Read relevant changes before acting. Refresh does not authorize new work or watc
 | `similar <key>` · `related <ref>` · `by-author <ref>` · `citing <key-or-doi>` | `similar_papers` · `related_works` · `author_works` · `citing_works` | Find similar papers, OpenAlex related works, other papers by the author, or papers that cite the reference. |
 | `fetch-supplements [--key K]` · `grobid [--run]` | `fetch_supplements` · `grobid` | Download supplements from the Europe PMC open-access subset, or enrich stored PDFs using a local GROBID service. |
 | `tag <key> <tag…> [--remove]` · `collection <key> <name…> [--remove]` · `set-status <key> <status>` | `organize_paper` | Organize a library paper by tags, collections and reading status. |
+
+### Artifacts {#artifact-commands}
+
+These commands start and check pages built to the [Flux Artifact Standard](/docs/artifact-standard.html). They need the release after v0.4.1, or Flux built from the current source.
+
+| CLI | MCP | Operation |
+|---|---|---|
+| `artifacts` | `list_artifacts` | List the project's artifacts: the pages in `<project>/artifacts` and in the folder linked on this machine. ◆ marks a page built to the standard. |
+| `artifact-new <folder> [--title "…"] [--plotly [path]] [--update] [--force]` | `create_artifact` | Start a page from the standard's template: a worked example to replace, and the kit. `--update` rewrites only the kit files of an existing page. |
+| `artifact-check <folder\|page.html> [--view "?k=v#id"] [--shot out.png] [--card id] [--compact] [--json]` | `check_artifact` | Load the page headlessly as Flux serves it and report script errors, cards missing an id, a title, a result or notes, empty plots and stale notes. `--shot` writes a picture to look at. Needs Chrome or Chromium. |
+| `artifact-standard` | `get_artifact_standard` | Print the Flux Artifact Standard, the document an agent reads before it makes or changes a page. |
 
 ### Align, arrange and reflow from the command line {#align-arrange-reflow}
 

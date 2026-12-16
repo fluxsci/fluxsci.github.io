@@ -102,6 +102,45 @@ Select words in the page and choose **Comment** (**Ctrl+Alt+M**). For a plot, a 
 
 The comment goes to the [Inbox](/docs/comments.html) with a picture of the page, the view you were on and exactly what it is about. On the page the words stay tinted and the element outlined. Rest the pointer there to read the thread, where an agent's answers appear as they are written. **Alt+A** lists every comment on the artifact beside the page. When the page is rebuilt, each comment is found again by its words or its element; one whose subject is gone is kept and says *no longer on the page*.
 
+### Pages built to the Flux Artifact Standard {#artifact-standard}
+
+A page built to the [Flux Artifact Standard](/docs/artifact-standard.html) is made of *cards*: one plot, the question it answers, and one sentence giving the answer. The long text is not on the page. It is in a margin beside it, and Flux adds what you need to review the page. This needs the release after v0.4.1, or Flux built from the current source.
+
+**The reading margin** opens with the page, on its right (**Alt+R**, or the margin key in the strip; drag its edge to size it). It reads the plot you are at and follows you as you scroll.
+
+| Block | What it tells you |
+|---|---|
+| **What it shows** | What the plot literally is: the axes and units, what one mark is, what the colours and bands mean, what each control does. |
+| **What I think it means** | The author's reading: how sure they say they are, what else could produce the picture, and what would change their mind. |
+| **How it was computed**, **numbers** | The method, folded until you click it, and the plot's exact figures. |
+
+The two readings are kept apart on purpose, so you can check the first against the plot before you weigh the second. A note written before the plot's data was last rebuilt says so. The pin at the top of the margin holds it on one plot while you scroll. The line above a plot's title reads its section as a whole, and from there the whole page.
+
+**Verdicts.** With the margin open, single keys work on the plot being read, from the margin or from inside the page.
+
+| Key | Action |
+|---|---|
+| **j**&nbsp;/&nbsp;**k** | Next / previous plot |
+| **a** | **Accept**: you take the result as it stands. It is recorded on the plot and nobody is asked to do anything. Press again to take it back |
+| **d** | **Doubt**: say why, or send it with no words. It goes to an agent like a comment |
+| **f** | **Follow up**: something to look into. It goes to an agent like a comment |
+| **c** | Comment on this plot |
+| **n** | Next plot that is new or changed |
+| **r** | Results only, on and off |
+| **t** | Put this plot in the tray, or take it out |
+
+A verdict is an item in the [Inbox](/docs/comments.html) on that plot, so an agent sees your doubts exactly as it sees your comments. The plot wears what you decided, on the page and in the margin.
+
+A verdict is on what the plot said. It is recorded with the plot's one-sentence result as you read it. If that sentence later reads differently, because an agent rebuilt the plot or you switched the page to another experiment, the plot is no longer shown as accepted or doubted. The margin tells you what you decided before and what the plot said then, with **Show that view** when it was said on another view of the page. Your earlier verdict is kept, and stands again whenever the plot says that sentence again. On a page with several experiments, each is therefore reviewed on its own.
+
+**Live numbers and one selection.** A number in the text, such as *18 of 24 units*, is a link: rest on it and those 18 light up in every plot on the page; click and they stay selected, listed in the margin. Click one mark in any plot and the margin shows which it is, its numbers and its own plot. **Keep** holds it there while you pick another, to compare up to three.
+
+**New since you last looked.** When an agent rebuilds the page, each plot that is new or says something different is marked **New** or **Changed**, and the strip counts them; click the count to go to them. Looking at a plot for a moment clears its mark, and switching the page's own controls never marks anything. A plot that an agent made to answer a comment appears under the plot you commented on, marked **Answers your comment**.
+
+**Review, results only and the tray.** **Review**, the margin's third tab, shows how many plots you have accepted, doubted or still have to judge. **Results only** (**r**) folds every plot down to its title and its one sentence, so the page reads as a list of findings. The tray (**t**) holds plots from anywhere on the page side by side under it; **Ask what these say together** sends that question to your agent, and the arrow on a plot saves it to the project's `plots` folder for [Figure](/docs/figure.html).
+
+A page that is not built to the standard works as before: it has comments and the outline, and no reading margin.
+
 ## Troubleshooting {#troubleshooting}
 
 | Symptom | Cause → fix |
@@ -114,6 +153,7 @@ The comment goes to the [Inbox](/docs/comments.html) with a picture of the page,
 | A Word export says figures will be missing | No render could be produced for the named figures → open Figure so they load, then export again. A figure with no render is not in the document at all, so this is an error, not a warning |
 | A correct technical term is underlined in red | The checker does not know it → press **+** in its popover to add it to your Personal dictionary, or use **Word tools** (**Shift+Alt+W**); see [Writing tools](/docs/writing-tools.html#dictionaries) |
 | An artifact shows no plots, or looks unstyled | The page loads its chart library or styles from the web, and artifacts are kept offline → click **N blocked** in the strip to allow the network for that folder |
+| An artifact has no reading margin | The page is not built to the [Flux Artifact Standard](/docs/artifact-standard.html) → ask an agent to bring it to the standard; comments work on it as it is |
 | An artifact is not in the Files rail | Flux lists the project's `artifacts` folder and one linked folder → link the folder in **Settings → Paper → Artifacts** |
 | A comment shows as *Detached* | Its anchored text was edited away — the thread is preserved; re-select and start a fresh one if needed |
 

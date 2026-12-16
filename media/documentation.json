@@ -109,6 +109,18 @@
         "src/fluxplot/_fluximg/_encoding.py": "3f1fc66b1c1d904f6c50f4625e32bcc7709f462a1d282e2e03756f36f4acf76e",
         "tests/test_fluximg_contract.py": "b3c16d95bd992d589f7d9ed7fba5fc28b35871888a84415e3ec2c9402737fea2"
       }
+    },
+    {
+      "repository": "https://github.com/fluxsci/flux.git",
+      "revision": "11511b0a9782dbe83d23648c945cebe305558c6a",
+      "scope": "The Flux Artifact Standard: its guide, Paper's section on pages built to it, their shortcuts and the artifact commands (reviewed 2026-12-16)",
+      "files": {
+        "docs/agents/artifact-standard.qmd": "86c9f6d74a815dfa4359a8997cd108f877f0a7fb78f95b1abcc7ec09e6fcefc7",
+        "docs/modes/paper.qmd": "01105cfebe713fa59bb411e6930e1334403f774d51ba508cca33b3cc8b2ed6eb",
+        "docs/reference/shortcuts.qmd": "bbf73b2b106ab9dfbc82a4f77595bfe63304d33b1180315db1edd21541983664",
+        "resources/flux-context/ARTIFACTS.md": "d038df284aef2ef11b7794888b2ebbf2790b942c7e49925a229578f6bd02920a",
+        "resources/flux-context/CLI-REFERENCE.md": "f1adec523e560fe0f2408cd8f5b80aa86306ea182f7433bc4165407b6a701961"
+      }
     }
   ],
   "guides": [
@@ -231,6 +243,11 @@
       "source": "docs/comments.qmd",
       "url": "/docs/comments.html",
       "title": "Comments and Inbox"
+    },
+    {
+      "source": "docs/artifact-standard.qmd",
+      "url": "/docs/artifact-standard.html",
+      "title": "The Flux Artifact Standard"
     },
     {
       "source": "docs/zotero.qmd",
